@@ -32,6 +32,10 @@ parameter of that robot to one of its current boundaries; the episode's success 
 under (parameter, side). After ``buffer`` results the boundary moves outward by ``step`` x
 (limit span) if the success rate is >= ``expand_thr``, inward if <= ``shrink_thr``.
 
+``apply_overrides`` moves the outer caps (and optionally the current range) at runtime, for
+the curriculum proposer's ``dr_overrides.json``; ``limits_state_dict`` persists the caps with
+the ranges so those moves survive a respawn.
+
 Not randomized: flipper drive effort/gains. The flipper drive is a stiff implicit PD (3e4 / 1000)
 that only settles inside a narrow band (the articulation solve with 20 wheel drives, cf. the
 flipper lock in docs/terrain_v2_design.md §9). Measured on 8 robots, target 60 deg: clipping
@@ -82,6 +86,20 @@ def to_plain(x):
     if not isinstance(x, (str, bytes)) and hasattr(x, "__iter__") and hasattr(x, "__len__"):
         return [to_plain(v) for v in x]
     return x
+
+
+def _finite_float(value, name: str) -> float:
+    """A finite float, or a ValueError naming the offending field (used by apply_overrides)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a number, got {value!r}")
+    out = float(value)
+    if not math.isfinite(out):
+        raise ValueError(f"{name} must be finite, got {value!r}")
+    return out
+
+
+def _fmt_num(value) -> str:
+    return "none" if value is None else f"{value:g}"
 
 
 def parse_spec(name: str, raw) -> ParamSpec:
@@ -396,18 +414,125 @@ class DomainRandomizer:
                   f"range [{old[0]:.3g}, {old[1]:.3g}] -> [{spec.lo:.3g}, {spec.hi:.3g}]", flush=True)
 
     # ------------------------------------------------------------------ state / logging
+    def limits_state_dict(self) -> dict:
+        """Outer caps (``limit_lo``/``limit_hi``) of the ADR parameters.
+
+        Persisted alongside the ranges so a limit move made by ``apply_overrides`` survives a
+        respawn: the caps otherwise come from the config text, which does not change."""
+        return {k: (s.limit_lo, s.limit_hi) for k, s in self.specs.items() if s.adr}
+
     def state_dict(self) -> dict:
         return {"ranges": {k: (s.lo, s.hi) for k, s in self.specs.items()},
-                "adr_results": {f"{k}|{side}": list(v) for (k, side), v in self._adr_results.items()}}
+                "adr_results": {f"{k}|{side}": list(v) for (k, side), v in self._adr_results.items()},
+                "limits": self.limits_state_dict()}
 
     def load_state_dict(self, state: dict):
+        # Caps first: an older checkpoint has no "limits" key and restores exactly as before.
+        for k, (lo, hi) in state.get("limits", {}).items():
+            if k in self.specs:
+                self.specs[k].limit_lo, self.specs[k].limit_hi = float(lo), float(hi)
         for k, (lo, hi) in state.get("ranges", {}).items():
             if k in self.specs:
-                self.specs[k].lo, self.specs[k].hi = float(lo), float(hi)
+                spec = self.specs[k]
+                spec.lo, spec.hi = float(lo), float(hi)
+                if spec.adr:  # a restored range always stays inside its restored caps
+                    spec.lo = min(max(spec.lo, spec.limit_lo), spec.limit_hi)
+                    spec.hi = min(max(spec.hi, spec.limit_lo), spec.limit_hi)
         for key, v in state.get("adr_results", {}).items():
             k, side = key.rsplit("|", 1)
             if (k, int(side)) in self._adr_results:
                 self._adr_results[(k, int(side))] = list(v)
+        self.rebuild()
+
+    def rebuild(self):
+        """Refresh what is precomputed from the specs after an override or a resume.
+
+        Only ``max_delay`` and the ADR slot table derive from the specs; the action envelope
+        (``envelope_bounds``) is evaluated on demand and the per-robot values are drawn at reset
+        time, so no PhysX-side tensor needs rebuilding here."""
+        lat = self.specs.get("latency_s")
+        self.max_delay = 0 if lat is None else int(math.ceil(max(lat.hi, lat.limit_hi or lat.hi) / self.env.step_dt))
+        self._act_buf = None  # sized by max_delay
+        if lat is not None:
+            self.latency_steps.clamp_(max=self.max_delay)  # a shrunk cap must not out-range the delay buffer
+        slots = [(k, side) for k, s in self.specs.items() if s.adr for side in (0, 1)]
+        if slots != self._adr_slots:
+            # probe holds positional indices into the slot table, so a changed table invalidates it
+            self._adr_slots = slots
+            self._adr_results = {slot: list(self._adr_results.get(slot, [])) for slot in slots}
+            self.probe.fill_(-1)
+
+    def apply_overrides(self, overrides) -> list[dict]:
+        """Apply externally proposed limit / range changes (the curriculum proposer's dr_overrides.json).
+
+        Each entry is ``{"key", "limit_lo", "limit_hi", "set_range": [lo, hi] | None, "reason"}``.
+        For every valid entry the spec's outer caps (``limit_lo``/``limit_hi`` — the bounds ADR
+        moves between and ``envelope_bounds`` reads) are replaced, ``set_range`` replaces the
+        current range when given, and the current range is clamped into the new caps. Specs whose
+        key is not listed are untouched. An entry that fails a sanity check (unknown key,
+        non-numeric / non-finite value, ``limit_lo > limit_hi``, ``set_range`` outside the caps)
+        is skipped whole, never partly applied.
+
+        Returns one report entry per input: ``{"key", "applied", "old", "new", "error"}``.
+        """
+        items = to_plain(overrides or [])
+        if isinstance(items, dict):
+            items = items.get("overrides", [])
+        if not isinstance(items, (list, tuple)):
+            items = [items]
+        report: list[dict] = []
+        changed = False
+        for raw in items:
+            entry = {"key": None, "applied": False, "old": {}, "new": {}, "error": None}
+            report.append(entry)
+            try:
+                if not isinstance(raw, dict):
+                    raise ValueError(f"expected a dict, got {type(raw).__name__}")
+                ov = to_plain(raw)
+                key = ov.get("key")
+                entry["key"] = key
+                spec = self.specs.get(key) if isinstance(key, str) else None
+                if spec is None:
+                    raise ValueError(f"unknown parameter {key!r}; known: {sorted(self.specs)}")
+                lim_lo = _finite_float(ov.get("limit_lo"), "limit_lo")
+                lim_hi = _finite_float(ov.get("limit_hi"), "limit_hi")
+                if lim_lo > lim_hi:
+                    raise ValueError(f"limit_lo {lim_lo:g} > limit_hi {lim_hi:g}")
+                new_range = ov.get("set_range")
+                if new_range is not None:
+                    new_range = to_plain(new_range)
+                    if not isinstance(new_range, (list, tuple)) or len(new_range) != 2:
+                        raise ValueError(f"set_range must be [lo, hi], got {new_range!r}")
+                    rng_lo = _finite_float(new_range[0], "set_range[0]")
+                    rng_hi = _finite_float(new_range[1], "set_range[1]")
+                    if not (lim_lo <= rng_lo <= rng_hi <= lim_hi):
+                        raise ValueError(f"set_range [{rng_lo:g}, {rng_hi:g}] outside limits [{lim_lo:g}, {lim_hi:g}]")
+                else:
+                    rng_lo = rng_hi = None
+            except (TypeError, ValueError) as exc:
+                entry["error"] = str(exc)
+                continue
+            old = {"limit_lo": spec.limit_lo, "limit_hi": spec.limit_hi, "range": [spec.lo, spec.hi]}
+            entry["old"].update(old)
+            spec.limit_lo, spec.limit_hi = lim_lo, lim_hi
+            if rng_lo is not None:
+                spec.lo, spec.hi = rng_lo, rng_hi
+            spec.lo = min(max(spec.lo, lim_lo), lim_hi)
+            spec.hi = min(max(spec.hi, lim_lo), lim_hi)
+            if spec.adr and spec.nominal is not None:
+                # keep the ADR invariant limits[0] <= range[0] <= nominal <= range[1] <= limits[1]
+                spec.nominal = min(max(spec.nominal, spec.lo), spec.hi)
+            entry["applied"] = True
+            entry["new"].update({"limit_lo": spec.limit_lo, "limit_hi": spec.limit_hi, "range": [spec.lo, spec.hi]})
+
+            reason = ov.get("reason")
+            print(f"[DR] override {key}: limits [{_fmt_num(old['limit_lo'])}, {_fmt_num(old['limit_hi'])}] -> "
+                  f"[{spec.limit_lo:g}, {spec.limit_hi:g}], range [{old['range'][0]:g}, {old['range'][1]:g}] -> "
+                  f"[{spec.lo:g}, {spec.hi:g}]" + (f" ({reason})" if reason else ""), flush=True)
+            changed = True
+        if changed:
+            self.rebuild()
+        return report
 
     def stats(self) -> dict:
         out = {}
