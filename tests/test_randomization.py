@@ -166,3 +166,21 @@ def test_state_dict_roundtrip_keeps_limits_and_results():
     s = dr2.specs["flipper_up_deg"]
     assert (s.limit_lo, s.limit_hi, s.lo, s.hi) == (40.0, 75.0, 50.0, 70.0)
     assert dr2._adr_results[("flipper_up_deg", 1)] == [1.0, 1.0]
+
+
+def test_delay_buffer_survives_an_inference_mode_eval():
+    """train_diffusion's mid-training eval steps the env under torch.inference_mode; the delay
+    buffer it rebinds there must still take the in-place writes of the next training reset and
+    step (jobs 12124117/12124118 died on exactly that write)."""
+    dr = make()
+    dr.max_delay = 3
+    dr.latency_steps = torch.tensor([0, 1, 2, 3])
+    with torch.inference_mode():
+        for _ in range(4):
+            dr.delay(torch.ones(4, 6))
+    dr.clear_delay(torch.tensor([0, 2]))
+    out = dr.delay(torch.full((4, 6), 2.0))
+    assert out.shape == (4, 6) and not dr._act_buf.is_inference()
+    assert torch.equal(out[0], torch.full((6,), 2.0))   # latency 0: this step's action
+    assert torch.equal(out[2], torch.zeros(6))          # cleared at reset, latency 2
+    assert torch.equal(out[1], torch.ones(6))           # not reset: last step's action

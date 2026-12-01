@@ -263,15 +263,31 @@ class DomainRandomizer:
         return torch.maximum(torch.minimum(target, self.flip_high), self.flip_low)
 
     # ------------------------------------------------------------------ actions
+    # inference_mode(False): the delay buffer is rebound every step, and a tensor rebound under an
+    # outer torch.inference_mode -- train_diffusion's mid-training eval -- becomes an inference
+    # tensor that the next training reset (clear_delay) cannot write in place. Same as V-Gov.
+    @torch.inference_mode(False)
     def delay(self, actions: torch.Tensor) -> torch.Tensor:
         """Per-robot action delay of latency_steps control steps (0 = this step's action)."""
         if self.max_delay == 0:
             return actions
         if self._act_buf is None or self._act_buf.shape[-1] != actions.shape[-1]:
             self._act_buf = torch.zeros(self.N, self.max_delay + 1, actions.shape[-1], device=actions.device)
+        elif self._act_buf.is_inference():  # left by a step before this fix (or a caller's own mode)
+            self._act_buf = self._act_buf.clone()
+        actions = actions.clone() if actions.is_inference() else actions
         self._act_buf = torch.roll(self._act_buf, shifts=1, dims=1)
         self._act_buf[:, 0] = actions
         return self._act_buf[torch.arange(self.N, device=actions.device), self.latency_steps]
+
+    @torch.inference_mode(False)
+    def clear_delay(self, ids) -> None:
+        """Reset: no queued actions for these robots."""
+        if self._act_buf is None:
+            return
+        if self._act_buf.is_inference():
+            self._act_buf = self._act_buf.clone()
+        self._act_buf[ids] = 0.0
 
     def track_command(self, v: torch.Tensor, w: torch.Tensor, gauge: float):
         """Per-robot forward cap, then the L/R gain mismatch folded back into (v, w)."""
@@ -342,8 +358,7 @@ class DomainRandomizer:
             self.lr_gain[ids] = vals["track_lr_gain"]
         if "latency_s" in vals:
             self.latency_steps[ids] = torch.round(vals["latency_s"] / self.env.step_dt).long().clamp(0, self.max_delay)
-            if self._act_buf is not None:
-                self._act_buf[ids] = 0.0
+            self.clear_delay(ids)
 
         # PhysX-side parameters (CPU tensors, full buffer + indices)
         if "flipper_max_vel_deg_s" in vals:
