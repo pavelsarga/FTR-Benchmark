@@ -62,20 +62,33 @@ class ConstVelocity(VelocityController):
 class RandomVelocity(VelocityController):
     """Speed drawn uniformly from [low, high] per episode, redrawn mid-episode with probability
     change_prob per step -- the stand-in before the IL network exists, so the flipper policy
-    already meets varying speeds it does not choose."""
+    already meets varying speeds it does not choose.
 
-    def __init__(self, num_envs, device, low: float = 0.2, high: float = 0.6, change_prob: float = 0.0):
+    max_accel (m/s^2, None = off): a redraw sets a new *target* and the command ramps toward it
+    at most max_accel * step_dt per step, so the policy meets speeding up / slowing down on an
+    obstacle rather than only instant jumps. step_dt is the control period (sim_dt * decimation).
+    An episode still starts at its drawn speed."""
+
+    def __init__(self, num_envs, device, low: float = 0.2, high: float = 0.6, change_prob: float = 0.0,
+                 max_accel: float | None = None, step_dt: float = 0.1):
         super().__init__(num_envs, device)
         self.low, self.high, self.change_prob = float(low), float(high), float(change_prob)
-        self.v = torch.empty(num_envs, device=device).uniform_(self.low, self.high)
+        self.max_dv = None if max_accel is None else float(max_accel) * float(step_dt)
+        self.target = torch.empty(num_envs, device=device).uniform_(self.low, self.high)
+        self.v = self.target.clone()
 
     def reset(self, env_ids):
-        self.v[env_ids] = torch.empty(len(env_ids), device=self.device).uniform_(self.low, self.high)
+        self.target[env_ids] = torch.empty(len(env_ids), device=self.device).uniform_(self.low, self.high)
+        self.v[env_ids] = self.target[env_ids]
 
     def __call__(self, hm_hist, proprio_hist, state=None):
         if self.change_prob > 0:
             redraw = torch.rand(self.num_envs, device=self.device) < self.change_prob
-            self.v[redraw] = torch.empty(int(redraw.sum()), device=self.device).uniform_(self.low, self.high)
+            self.target[redraw] = torch.empty(int(redraw.sum()), device=self.device).uniform_(self.low, self.high)
+        if self.max_dv is None:
+            self.v.copy_(self.target)
+        else:
+            self.v += (self.target - self.v).clamp(-self.max_dv, self.max_dv)
         return self.v.clone()
 
 
