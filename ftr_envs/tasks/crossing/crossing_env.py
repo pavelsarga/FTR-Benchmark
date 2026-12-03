@@ -121,6 +121,13 @@ class CrossingEnvCfg(FtrEnvCfg):
     # editing a file inside the module. Unknown keys are rejected rather than ignored.
     module_cfg_overrides = {}
 
+    # NESM flip-margin diagnostic (nesm_metric.py): logged for every run, whatever module_name is,
+    # separately from TQ. Measurement only -- the nesm_margin module is what rewards it. Switches
+    # itself off with a warning if the net / map / flipper setup does not fit.
+    nesm_metric: bool = True
+    nesm_metric_model_path: str = "nesm/margin_net/margin_r9_n4_generated.ts"
+    nesm_threshold_cm: float = 10.0
+
     # Shock penalty — penalises linear acceleration magnitude using a deadzone formulation.
     # shock_coef < 0 → penalty; None → disabled.
     # shock_threshold: accelerations below this (m/s²) are ignored — covers normal locomotion.
@@ -467,6 +474,7 @@ class CrossingEnv(FtrEnv):
         # "terminal_bonus" already arrive as entries in `components`.
         # ------------------------------------------------------------------
         components = self.rl_module.get_reward_components()
+        nesm_stats = self._nesm_step()
         reward = torch.zeros(self.num_envs, device=self.device)
         reward_info: dict[str, float] = {}
         for name, comp in components.items():
@@ -480,6 +488,7 @@ class CrossingEnv(FtrEnv):
                 reward_info[f"rew/{name}"] = _hmean(comp)
 
         reward_info["rew/total_reward"] = reward.mean().item()
+        reward_info.update(nesm_stats)
 
         # Module-supplied diagnostics (optional). The Pan reproductions (atd3qn/icmd3qn)
         # publish their candidate flipper angles, angle deltas and per-end contact flags
@@ -663,6 +672,17 @@ class CrossingEnv(FtrEnv):
     def _tq_sigmoid(x: torch.Tensor, x_hat: float) -> torch.Tensor:
         """N(x, x̂) of the metric: 0 at x = 0, ~0.46 at x = x̂, -> 1 for large x."""
         return 2.0 / (1.0 + torch.exp(-x / x_hat)) - 1.0
+
+    def _nesm_step(self) -> dict[str, float]:
+        """Per-step NESM margin stats (``nesm/*``) and the episode metric; {} when it is off."""
+        if not getattr(self.cfg, "nesm_metric", False):
+            return {}
+        if getattr(self, "_nesm", None) is None:
+            from ftr_envs.tasks.crossing.nesm_metric import NesmMetric
+
+            self._nesm = NesmMetric(self, model_path=self.cfg.nesm_metric_model_path,
+                                    threshold_cm=self.cfg.nesm_threshold_cm)
+        return self._nesm.update(reuse=getattr(self.rl_module, "last_nesm_out", None))
 
     def _update_traversal_quality(self) -> None:
         """Per-step TQ channels and the distance-binned episode metric.
