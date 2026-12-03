@@ -168,6 +168,40 @@ def test_state_dict_roundtrip_keeps_limits_and_results():
     assert dr2._adr_results[("flipper_up_deg", 1)] == [1.0, 1.0]
 
 
+@pytest.mark.parametrize("key,lim,rng,nominal", [
+    ("encoder_offset_deg", (-5.0, 5.0), [-4.0, 4.0], 0.0),  # symmetric: no-offset point
+    ("mass_scale", (0.8, 1.3), [0.9, 1.2], 1.05),           # plain range: its middle
+])
+def test_override_promoting_plain_spec_to_adr_can_shrink(key, lim, rng, nominal):
+    """The LLM proposer caps plain-range keys too; that makes them ADR specs with no nominal,
+    and the first shrink then failed on min(None, x) (job 12129504)."""
+    dr = make()
+    assert not dr.specs[key].adr
+    report = dr.apply_overrides([{"key": key, "limit_lo": lim[0], "limit_hi": lim[1], "set_range": rng}])
+    assert report[0]["applied"]
+    s = dr.specs[key]
+    assert s.adr and s.nominal == pytest.approx(nominal)
+    for side in (0, 1):
+        dr._adr_results[(key, side)] = [0.0] * dr.adr_cfg["buffer"]  # all failed -> shrink
+        dr._adr_update((key, side))
+    assert s.lo <= s.nominal <= s.hi
+    assert s.lo > rng[0] and s.hi < rng[1]
+
+
+def test_resume_with_caps_on_plain_spec_can_shrink():
+    """A checkpoint written after such an override restores the caps onto a fresh plain spec."""
+    dr = make()
+    dr.apply_overrides([{"key": "encoder_offset_deg", "limit_lo": -5.0, "limit_hi": 5.0, "set_range": [-4.0, 4.0]}])
+    state = dr.state_dict()
+    dr2 = make()
+    dr2.load_state_dict(state)
+    s = dr2.specs["encoder_offset_deg"]
+    assert s.adr and s.nominal == 0.0
+    dr2._adr_results[("encoder_offset_deg", 0)] = [0.0] * dr2.adr_cfg["buffer"]
+    dr2._adr_update(("encoder_offset_deg", 0))
+    assert -4.0 < s.lo <= 0.0
+
+
 def test_delay_buffer_survives_an_inference_mode_eval():
     """train_diffusion's mid-training eval steps the env under torch.inference_mode; the delay
     buffer it rebinds there must still take the in-place writes of the next training reset and

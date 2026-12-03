@@ -77,6 +77,21 @@ class ParamSpec:
         return self.limit_lo is not None
 
 
+def _ensure_nominal(key: str, spec: ParamSpec) -> None:
+    """Give an ADR spec a nominal point inside its current range.
+
+    A plain-range spec becomes an ADR spec as soon as it gets outer caps — which is what
+    ``apply_overrides`` (the LLM proposer's ``dr_overrides.json``) and a restored checkpoint
+    holding those caps do. Such a spec has no configured nominal, and ``_adr_update`` shrinks
+    toward it, so it would fail on ``min(None, x)``. Symmetric keys (+- amplitude) take 0, the
+    no-offset point; the rest take the middle of the current range."""
+    if not spec.adr:
+        return
+    if spec.nominal is None:
+        spec.nominal = 0.0 if key in _SYMMETRIC else 0.5 * (spec.lo + spec.hi)
+    spec.nominal = min(max(spec.nominal, spec.lo), spec.hi)
+
+
 def to_plain(x):
     """OmegaConf DictConfig / ListConfig (what env_cfg_overrides arrive as) -> plain dict / list."""
     if hasattr(x, "items") and not isinstance(x, dict):
@@ -410,6 +425,7 @@ class DomainRandomizer:
     def _adr_update(self, slot):
         key, side = slot
         spec = self.specs[key]
+        _ensure_nominal(key, spec)
         rate = sum(self._adr_results[slot]) / len(self._adr_results[slot])
         self._adr_results[slot] = []
         step = self.adr_cfg["step"] * (spec.limit_hi - spec.limit_lo)
@@ -453,6 +469,8 @@ class DomainRandomizer:
                 if spec.adr:  # a restored range always stays inside its restored caps
                     spec.lo = min(max(spec.lo, spec.limit_lo), spec.limit_hi)
                     spec.hi = min(max(spec.hi, spec.limit_lo), spec.limit_hi)
+        for k, spec in self.specs.items():
+            _ensure_nominal(k, spec)  # caps restored onto a plain-range spec make it ADR
         for key, v in state.get("adr_results", {}).items():
             k, side = key.rsplit("|", 1)
             if (k, int(side)) in self._adr_results:
@@ -534,9 +552,9 @@ class DomainRandomizer:
                 spec.lo, spec.hi = rng_lo, rng_hi
             spec.lo = min(max(spec.lo, lim_lo), lim_hi)
             spec.hi = min(max(spec.hi, lim_lo), lim_hi)
-            if spec.adr and spec.nominal is not None:
-                # keep the ADR invariant limits[0] <= range[0] <= nominal <= range[1] <= limits[1]
-                spec.nominal = min(max(spec.nominal, spec.lo), spec.hi)
+            # keep the ADR invariant limits[0] <= range[0] <= nominal <= range[1] <= limits[1];
+            # a plain-range spec that just got caps becomes ADR here and needs a nominal
+            _ensure_nominal(key, spec)
             entry["applied"] = True
             entry["new"].update({"limit_lo": spec.limit_lo, "limit_hi": spec.limit_hi, "range": [spec.lo, spec.hi]})
 
