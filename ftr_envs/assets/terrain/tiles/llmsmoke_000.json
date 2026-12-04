@@ -1,0 +1,805 @@
+{
+ "name": "llmsmoke_000",
+ "n_rows": 6,
+ "repeats": 4,
+ "index": 0,
+ "best_robot": {
+  "flipper_up_deg": 80.0,
+  "friction_scale": 2.5,
+  "scale": {}
+ },
+ "capability_scale": {},
+ "compose_stats": {
+  "candidates": 106,
+  "rejected": 2,
+  "probe_skipped": 9,
+  "off_band": 0,
+  "band_missed": 0,
+  "target_band": null,
+  "llm_slots": 4,
+  "llm_candidates": 4,
+  "llm_rejected": 1,
+  "probes": 1,
+  "tiles": 24,
+  "origin_mutant": 0,
+  "origin_qd": 12,
+  "origin_fresh": 9,
+  "origin_fallback": 0,
+  "origin_llm": 3
+ },
+ "authored_classes": [
+  "llm_side_ledge_stairs"
+ ],
+ "llm_author": {
+  "origin": "llm_author",
+  "classes": [
+   "llm_side_ledge_stairs"
+  ]
+ },
+ "llm": {
+  "model": "deepseek-v4.1-flash",
+  "n_requested": 4,
+  "accepted": 4,
+  "rejected": 0,
+  "spec_seconds": 35.55,
+  "dr_accepted": 11,
+  "dr_rejected": 0,
+  "author": {
+   "n_requested": 1,
+   "installed": [
+    {
+     "name": "llm_side_ledge_stairs",
+     "doc": "One-track staircase on half the lane; isolates roll-hold and flipper coordination while climbing discrete steps with only one side loaded.",
+     "min_height": 0.15,
+     "max_height": 0.5,
+     "origin": "llm_author",
+     "path": "/ws/logs/llmsmk_local_20261130190501/terrain_rotation/llm_classes/llm_side_ledge_stairs.py"
+    }
+   ],
+   "rejected": [],
+   "repairs": 1,
+   "n_rejected_by_parser": 0,
+   "specs_raw": [],
+   "gallery": [
+    {
+     "name": "llm_side_ledge_stairs",
+     "status": "validated",
+     "saved": true,
+     "path": "/ws/src/FTR-Benchmark/ftr_envs/assets/terrain/gallery/llm_side_ledge_stairs.json",
+     "reason": null
+    }
+   ],
+   "installed_labels": [
+    "llm_side_ledge_stairs"
+   ],
+   "specs": 0,
+   "specs_rejected": []
+  },
+  "seconds": 481.88
+ },
+ "tiles": [
+  {
+   "index": 0,
+   "row": 0,
+   "col": 0,
+   "spec": {
+    "label": "wave_lowered",
+    "t": 0.32374405651664434,
+    "seed": 1367864806,
+    "mirror": true,
+    "relief": {
+     "amp": 0.21265404784005448,
+     "wavelength": [
+      2.0,
+      6.0
+     ],
+     "max_pitch_deg": 12.0,
+     "max_roll_deg": 8.0
+    },
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.05720937252044678,
+    "drop": 0.05720937252044678,
+    "gap": 0.0,
+    "pitch_deg": 9.26308359372932,
+    "roll_deg": 4.523761019649897,
+    "rough": 0.014342229810600633,
+    "relief": 0.2807575464248657
+   },
+   "r_best": 0.3087694531243107,
+   "r_nominal": 0.3087694531243107,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 1,
+   "row": 0,
+   "col": 1,
+   "spec": {
+    "label": "llm_side_ledge_stairs",
+    "t": 0.19625209943577632,
+    "seed": 1066379591,
+    "mirror": false,
+    "relief": {
+     "amp": 0.19217597265318898,
+     "wavelength": [
+      2.0,
+      6.0
+     ],
+     "max_pitch_deg": 12.0,
+     "max_roll_deg": 8.0
+    },
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.06792104244232178,
+    "drop": 0.06792104244232178,
+    "gap": 0.0,
+    "pitch_deg": 12.75948471486339,
+    "roll_deg": 12.289036775825457,
+    "rough": 0.011021796535500684,
+    "relief": 0.33230727910995483
+   },
+   "r_best": 0.4915614710330183,
+   "r_nominal": 0.4915614710330183,
+   "limiting": "roll_deg",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 2,
+   "row": 0,
+   "col": 2,
+   "spec": {
+    "label": "diagonal_stairs",
+    "t": 0.1745682458238381,
+    "seed": 1759114057,
+    "mirror": false,
+    "relief": {
+     "amp": 0.21454125603630042,
+     "wavelength": [
+      2.0,
+      6.0
+     ],
+     "max_pitch_deg": 12.0,
+     "max_roll_deg": 8.0
+    },
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.11586540937423706,
+    "drop": 0.11586540937423706,
+    "gap": 0.0,
+    "pitch_deg": 21.222519363029296,
+    "roll_deg": 9.12852340048926,
+    "rough": 0.01974532765147714,
+    "relief": 0.39983418583869934
+   },
+   "r_best": 0.7074173121009766,
+   "r_nominal": 0.7074173121009766,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 3,
+   "row": 0,
+   "col": 3,
+   "spec": {
+    "label": "log_crossing",
+    "t": 0.027132636656256138,
+    "seed": 1733379930,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.0,
+    "drop": 0.0,
+    "gap": 0.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0,
+    "rough": 0.0,
+    "relief": 0.0
+   },
+   "r_best": 0.0,
+   "r_nominal": 0.0,
+   "limiting": "none",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 4,
+   "row": 1,
+   "col": 0,
+   "spec": {
+    "label": "coarse_cobbles_lowered",
+    "t": 0.23353121727868137,
+    "seed": 1099831858,
+    "mirror": false,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.18228352069854736,
+    "drop": 0.18228352069854736,
+    "gap": 0.0,
+    "pitch_deg": 10.330653124828702,
+    "roll_deg": 12.392556882024408,
+    "rough": 0.0231836648380563,
+    "relief": 0.18228352069854736
+   },
+   "r_best": 0.6076117356618246,
+   "r_nominal": 0.6076117356618246,
+   "limiting": "drop",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 5,
+   "row": 1,
+   "col": 1,
+   "spec": {
+    "label": "raised_stairs",
+    "t": 0.2673497226341426,
+    "seed": 764302786,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.11871451139450073,
+    "drop": 0.11871451139450073,
+    "gap": 0.0,
+    "pitch_deg": 25.401076054767778,
+    "roll_deg": 0.0,
+    "rough": 0.023575099895584678,
+    "relief": 0.4748579263687134
+   },
+   "r_best": 0.846702535158926,
+   "r_nominal": 0.846702535158926,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 6,
+   "row": 1,
+   "col": 2,
+   "spec": {
+    "label": "tilted_pallet",
+    "t": 0.9555891243447531,
+    "seed": 1514711733,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.3599056601524353,
+    "drop": 0.3599056601524353,
+    "gap": 0.0,
+    "pitch_deg": 19.79409108751742,
+    "roll_deg": 8.76711188776782,
+    "rough": 0.028774107248637056,
+    "relief": 0.3599056601524353
+   },
+   "r_best": 1.1996855338414512,
+   "r_nominal": 1.1996855338414512,
+   "limiting": "drop",
+   "status": "probe",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 7,
+   "row": 1,
+   "col": 3,
+   "spec": {
+    "label": "diagonal_log_lowered",
+    "t": 0.021469705076370315,
+    "seed": 156032615,
+    "mirror": false,
+    "relief": {
+     "amp": 0.24510659568536408,
+     "wavelength": [
+      2.0,
+      6.0
+     ],
+     "max_pitch_deg": 12.0,
+     "max_roll_deg": 8.0
+    },
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.16273540258407593,
+    "drop": 0.16273540258407593,
+    "gap": 0.0,
+    "pitch_deg": 12.778681956798826,
+    "roll_deg": 7.51567870399008,
+    "rough": 0.01556202832202692,
+    "relief": 0.22801530361175537
+   },
+   "r_best": 0.5424513419469198,
+   "r_nominal": 0.5424513419469198,
+   "limiting": "drop",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 8,
+   "row": 2,
+   "col": 0,
+   "spec": {
+    "label": "cross_slope",
+    "t": 0.7060561313150577,
+    "seed": 943236948,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.014484107494354248,
+    "drop": 0.014484107494354248,
+    "gap": 0.0,
+    "pitch_deg": 8.038154525267878,
+    "roll_deg": 20.053232383757475,
+    "rough": 0.002773715535424365,
+    "relief": 0.18105128407478333
+   },
+   "r_best": 0.802129295350299,
+   "r_nominal": 0.802129295350299,
+   "limiting": "roll_deg",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 9,
+   "row": 2,
+   "col": 1,
+   "spec": {
+    "label": "ridge_ramp",
+    "t": 1.079934952126738,
+    "seed": 1220183702,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.061902642250061035,
+    "drop": 0.061902642250061035,
+    "gap": 0.0,
+    "pitch_deg": 31.758572444544754,
+    "roll_deg": 0.0,
+    "rough": 0.012410447939153498,
+    "relief": 0.742830753326416
+   },
+   "r_best": 1.0586190814848253,
+   "r_nominal": 1.0586190814848253,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 10,
+   "row": 2,
+   "col": 2,
+   "spec": {
+    "label": "log_then_step",
+    "t": 0.1462826656023675,
+    "seed": 321726434,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.16901671886444092,
+    "drop": 0.16901671886444092,
+    "gap": 0.0,
+    "pitch_deg": 9.593281008326093,
+    "roll_deg": 0.0,
+    "rough": 0.025123360882751723,
+    "relief": 0.16901671886444092
+   },
+   "r_best": 0.5633890628814697,
+   "r_nominal": 0.5633890628814697,
+   "limiting": "drop",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 11,
+   "row": 2,
+   "col": 3,
+   "spec": {
+    "label": "log_crossing",
+    "t": 0.017647565958443145,
+    "seed": 256059213,
+    "mirror": false,
+    "relief": null,
+    "sequence": {
+     "second": "half_platform",
+     "split": 5.534309153175092
+    }
+   },
+   "desc": {
+    "rise": 0.15264713764190674,
+    "drop": 0.15264713764190674,
+    "gap": 0.0,
+    "pitch_deg": 8.679040036027482,
+    "roll_deg": 17.106079651286915,
+    "rough": 0.011797873163166162,
+    "relief": 0.15264713764190674
+   },
+   "r_best": 0.6842431860514766,
+   "r_nominal": 0.6842431860514766,
+   "limiting": "roll_deg",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 12,
+   "row": 3,
+   "col": 0,
+   "spec": {
+    "label": "stepfield_lowered",
+    "t": 0.875395873180798,
+    "seed": 1302740407,
+    "mirror": false,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.18753957748413086,
+    "drop": 0.18753957748413086,
+    "gap": 0.0,
+    "pitch_deg": 10.621845869650011,
+    "roll_deg": 20.711805092534245,
+    "rough": 0.04630013924620312,
+    "relief": 0.18753957748413086
+   },
+   "r_best": 0.8284722037013698,
+   "r_nominal": 0.8284722037013698,
+   "limiting": "roll_deg",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 13,
+   "row": 3,
+   "col": 1,
+   "spec": {
+    "label": "stairs_ascent_descent",
+    "t": 0.7132495230153106,
+    "seed": 1091059553,
+    "mirror": false,
+    "relief": {
+     "amp": 0.10617421228063129,
+     "wavelength": [
+      2.0,
+      6.0
+     ],
+     "max_pitch_deg": 12.0,
+     "max_roll_deg": 8.0
+    },
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.1559741497039795,
+    "drop": 0.1559741497039795,
+    "gap": 0.0,
+    "pitch_deg": 31.87710728163493,
+    "roll_deg": 1.7295412056628305,
+    "rough": 0.021050131543618473,
+    "relief": 0.6607487201690674
+   },
+   "r_best": 1.0625702427211645,
+   "r_nominal": 1.0625702427211645,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 14,
+   "row": 3,
+   "col": 2,
+   "spec": {
+    "label": "log_then_step",
+    "t": 0.6374593478517915,
+    "seed": 186700091,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.23286974430084229,
+    "drop": 0.23286974430084229,
+    "gap": 0.0,
+    "pitch_deg": 13.10882949652925,
+    "roll_deg": 0.0,
+    "rough": 0.03368069163504422,
+    "relief": 0.23286974430084229
+   },
+   "r_best": 0.7762324810028076,
+   "r_nominal": 0.7762324810028076,
+   "limiting": "drop",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 15,
+   "row": 3,
+   "col": 3,
+   "spec": {
+    "label": "deep_gap",
+    "t": 0.8,
+    "seed": 102,
+    "mirror": false,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.0,
+    "drop": 0.0,
+    "gap": 0.4,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0,
+    "rough": 0.0,
+    "relief": 0.6000000238418579
+   },
+   "r_best": 0.888888888888889,
+   "r_nominal": 0.888888888888889,
+   "limiting": "gap",
+   "status": "accept",
+   "origin": "llm",
+   "parent": null
+  },
+  {
+   "index": 16,
+   "row": 4,
+   "col": 0,
+   "spec": {
+    "label": "half_platform_lowered",
+    "t": 0.7348100868022208,
+    "seed": 1325045124,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.0,
+    "drop": 0.0,
+    "gap": 0.0,
+    "pitch_deg": 0.0,
+    "roll_deg": 0.0,
+    "rough": 0.0,
+    "relief": 0.0
+   },
+   "r_best": 0.0,
+   "r_nominal": 0.0,
+   "limiting": "none",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 17,
+   "row": 4,
+   "col": 1,
+   "spec": {
+    "label": "diagonal_pyramid",
+    "t": 0.6818209702820783,
+    "seed": 1446028796,
+    "mirror": false,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.12348508834838867,
+    "drop": 0.12348508834838867,
+    "gap": 0.0,
+    "pitch_deg": 20.327414074103274,
+    "roll_deg": 26.46980356631992,
+    "rough": 0.023310178705895506,
+    "relief": 0.370455265045166
+   },
+   "r_best": 1.0587921426527969,
+   "r_nominal": 1.0587921426527969,
+   "limiting": "roll_deg",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 18,
+   "row": 4,
+   "col": 2,
+   "spec": {
+    "label": "valley_ramp",
+    "t": 0.7809196017160779,
+    "seed": 496868815,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.04701429605484009,
+    "drop": 0.04701429605484009,
+    "gap": 0.0,
+    "pitch_deg": 25.18023177156087,
+    "roll_deg": 0.0,
+    "rough": 0.009425593296234736,
+    "relief": 0.5641714930534363
+   },
+   "r_best": 0.839341059052029,
+   "r_nominal": 0.839341059052029,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "fresh",
+   "parent": null
+  },
+  {
+   "index": 19,
+   "row": 4,
+   "col": 3,
+   "spec": {
+    "label": "steep_stairs",
+    "t": 0.8,
+    "seed": 101,
+    "mirror": false,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.15000003576278687,
+    "drop": 0.15000003576278687,
+    "gap": 0.0,
+    "pitch_deg": 30.963757536513096,
+    "roll_deg": 0.0,
+    "rough": 0.02640422606324114,
+    "relief": 0.6000000238418579
+   },
+   "r_best": 1.0321252512171033,
+   "r_nominal": 1.0321252512171033,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "llm",
+   "parent": null
+  },
+  {
+   "index": 20,
+   "row": 5,
+   "col": 0,
+   "spec": {
+    "label": "cross_slope",
+    "t": 0.85,
+    "seed": 103,
+    "mirror": true,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.022592663764953613,
+    "drop": 0.022592663764953613,
+    "gap": 0.0,
+    "pitch_deg": 12.422621651013761,
+    "roll_deg": 22.493853607795995,
+    "rough": 0.004326506762311159,
+    "relief": 0.22592633962631226
+   },
+   "r_best": 0.8997541443118398,
+   "r_nominal": 0.8997541443118398,
+   "limiting": "roll_deg",
+   "status": "accept",
+   "origin": "llm",
+   "parent": null
+  },
+  {
+   "index": 21,
+   "row": 5,
+   "col": 1,
+   "spec": {
+    "label": "round_log_lowered",
+    "t": 0.8445429231201573,
+    "seed": 298353508,
+    "mirror": false,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.16521930694580078,
+    "drop": 0.16521930694580078,
+    "gap": 0.2,
+    "pitch_deg": 9.381617002449637,
+    "roll_deg": 0.0,
+    "rough": 0.018077612985696077,
+    "relief": 0.2573620676994324
+   },
+   "r_best": 0.5507310231526693,
+   "r_nominal": 0.5507310231526693,
+   "limiting": "drop",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 22,
+   "row": 5,
+   "col": 2,
+   "spec": {
+    "label": "stairs_ascent_descent",
+    "t": 0.11373201403340039,
+    "seed": 2014135883,
+    "mirror": true,
+    "relief": {
+     "amp": 0.2481489436482444,
+     "wavelength": [
+      2.0,
+      6.0
+     ],
+     "max_pitch_deg": 12.0,
+     "max_roll_deg": 8.0
+    },
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.11933314800262451,
+    "drop": 0.11933314800262451,
+    "gap": 0.0,
+    "pitch_deg": 27.530193503704524,
+    "roll_deg": 0.7446185320669348,
+    "rough": 0.015585472292035697,
+    "relief": 0.5353091359138489
+   },
+   "r_best": 0.917673116790151,
+   "r_nominal": 0.917673116790151,
+   "limiting": "pitch_deg",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  },
+  {
+   "index": 23,
+   "row": 5,
+   "col": 3,
+   "spec": {
+    "label": "llm_side_ledge_stairs",
+    "t": 0.16949586828123792,
+    "seed": 530743582,
+    "mirror": false,
+    "relief": null,
+    "sequence": null
+   },
+   "desc": {
+    "rise": 0.050321877002716064,
+    "drop": 0.050321877002716064,
+    "gap": 0.0,
+    "pitch_deg": 9.03536407993137,
+    "roll_deg": 21.284327656936906,
+    "rough": 0.009045554214497402,
+    "relief": 0.1932361125946045
+   },
+   "r_best": 0.8513731062774762,
+   "r_nominal": 0.8513731062774762,
+   "limiting": "roll_deg",
+   "status": "accept",
+   "origin": "qd",
+   "parent": null
+  }
+ ]
+}
