@@ -32,7 +32,7 @@ class MarvRLFlatObservation(Observation):
             # have no ftr_env.
             ftr_env = getattr(self.env, "ftr_env", None)
             # the observation carries env.last_action, which stays [v, w, flippers] for a flipper-only
-            # policy (velocity_controller) whose own action is the flippers alone; the diffusion
+            # policy (velocity_controller) whose own action is the flippers alone; the sequence-policy
             # inference stub fakes only ftr_env.unwrapped.cfg.num_actions, no last_action
             if ftr_env is None:
                 num_actions = self.env.action_spec.shape[-1]

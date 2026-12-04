@@ -279,7 +279,7 @@ class DomainRandomizer:
 
     # ------------------------------------------------------------------ actions
     # inference_mode(False): the delay buffer is rebound every step, and a tensor rebound under an
-    # outer torch.inference_mode -- train_diffusion's mid-training eval -- becomes an inference
+    # outer torch.inference_mode -- train_sequence's mid-training eval -- becomes an inference
     # tensor that the next training reset (clear_delay) cannot write in place. Same as V-Gov.
     @torch.inference_mode(False)
     def delay(self, actions: torch.Tensor) -> torch.Tensor:

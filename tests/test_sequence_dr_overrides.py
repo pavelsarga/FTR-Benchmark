@@ -1,8 +1,8 @@
 """Trainer-side dr_overrides.json loading, without importing the trainer's Isaac dependencies.
 
-    PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest src/FTR-Benchmark/tests/test_diffusion_dr_overrides.py -q
+    PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest src/FTR-Benchmark/tests/test_sequence_dr_overrides.py -q
 
-Extracts exactly the method's AST from train_diffusion.py and supplies a plain-torch randomizer.
+Extracts exactly the method's AST from train_sequence.py and supplies a plain-torch randomizer.
 """
 import ast
 import importlib.util
@@ -15,9 +15,9 @@ from types import SimpleNamespace
 import torch
 
 BENCHMARK = Path(__file__).resolve().parents[1]
-TRAINER = BENCHMARK.parent / "flipper_training" / "marv_rl_training" / "training" / "train_diffusion.py"
+TRAINER = BENCHMARK.parent / "flipper_training" / "marv_rl_training" / "training" / "train_sequence.py"
 _cls = next(n for n in ast.parse(TRAINER.read_text()).body if isinstance(n, ast.ClassDef)
-            and n.name == "FtrDiffusionTrainer")
+            and n.name == "FtrSequenceTrainer")
 _fn = next(n for n in _cls.body if isinstance(n, ast.FunctionDef) and n.name == "_apply_dr_overrides")
 ns = {"json": json}
 exec(compile(ast.Module(body=[_fn], type_ignores=[]), str(TRAINER), "exec"), ns)

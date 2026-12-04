@@ -203,7 +203,7 @@ def test_resume_with_caps_on_plain_spec_can_shrink():
 
 
 def test_delay_buffer_survives_an_inference_mode_eval():
-    """train_diffusion's mid-training eval steps the env under torch.inference_mode; the delay
+    """train_sequence's mid-training eval steps the env under torch.inference_mode; the delay
     buffer it rebinds there must still take the in-place writes of the next training reset and
     step (jobs 12124117/12124118 died on exactly that write)."""
     dr = make()
