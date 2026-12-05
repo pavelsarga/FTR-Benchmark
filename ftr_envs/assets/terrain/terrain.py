@@ -94,11 +94,27 @@ class MapHelper:
         return self.map[x1: x2 + 1, y1: y2 + 1]
 
 
+def _terrain_dir() -> Path:
+    """The terrain asset tree root.
+
+    ``$FTR_TERRAIN_DIR`` wins when it is set and exists — that is how a shared generated-course
+    tree (``MARV_RL_data/terrain`` on the cluster, populated by ``scripts/sync.sh``) overlays the
+    package's tracked assets while generated courses survive release/workspace switches. Without
+    it, behaviour is exactly the package-relative tree as before.
+    """
+    env_dir = os.environ.get("FTR_TERRAIN_DIR")
+    if env_dir:
+        p = Path(env_dir)
+        if p.is_dir():
+            return p
+    return Path(__file__).parent
+
+
 class Terrain:
 
     def __init__(self, name, prim_path="/World/terrain", decor: bool = False):
         self.prim_path = prim_path
-        terrain_dir = Path(__file__).parent
+        terrain_dir = _terrain_dir()
         with open(terrain_dir / "config" / f"{name}.yaml", encoding="utf-8") as f:
             self.config = yaml.safe_load(f)
         self.obstacles = dict()
@@ -193,7 +209,7 @@ class Terrain:
 
     @classmethod
     def list_all(cls):
-        terrain_dir = Path(__file__).parent
+        terrain_dir = _terrain_dir()
         config_files = set(os.listdir(terrain_dir / "config"))
         return [name.removesuffix(".yaml") for name in config_files]
 
@@ -208,7 +224,7 @@ class Terrain:
         import textwrap
         import traceback
 
-        terrain_dir = Path(__file__).parent
+        terrain_dir = _terrain_dir()
         config_files = set(os.listdir(terrain_dir / "config"))
 
         error_msg = dict()
